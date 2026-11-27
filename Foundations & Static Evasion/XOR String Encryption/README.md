@@ -26,7 +26,7 @@ Considere o caractere `H` e a chave `0x5A`:
 ```text
 'H'  = 0x48 = 01001000
 key  = 0x5A = 01011010
-                  -------- XOR
+              -------- XOR
        0x12 = 00010010  (byte ofuscado)
 ```
 
@@ -35,7 +35,7 @@ Aplicando a mesma chave novamente:
 ```text
 0x12 = 00010010
 key  = 01011010
-                  -------- XOR
+       -------- XOR
 0x48 = 01001000 = 'H'  (valor restaurado)
 ```
 
@@ -259,28 +259,5 @@ A ofuscação por XOR pode dificultar a identificação imediata de strings, mas
 6. Após a restauração, o texto simples pode ser encontrado na memória.
 7. A chave e o padrão do loop podem ser identificados por análise estática ou dinâmica.
 
----
 
-## 9. Questões de fixação
 
-1. Por que aplicar XOR duas vezes com a mesma chave restaura o byte original?
-2. O que acontece quando a chave utilizada é `0x00`?
-3. Por que uma string literal pode continuar visível no executável mesmo quando o programa a ofusca em tempo de execução?
-4. Qual é a vantagem de percorrer os bytes como `unsigned char` ao imprimir o resultado em hexadecimal?
-5. Por que XOR com uma chave de um byte não deve ser considerado criptografia forte?
-6. Em que momento a string original volta a ficar visível durante a execução?
-7. Quais indicadores podem ajudar um analista a identificar uma rotina de ofuscação XOR?
-
-## 10. Exercício prático
-
-Crie um pequeno programa C++ que:
-
-1. Receba uma string de teste.
-2. Aplique XOR usando uma chave não zero.
-3. Imprima os bytes resultantes em hexadecimal.
-4. Aplique a mesma função novamente para restaurar a string.
-5. Compare o resultado restaurado com a entrada original.
-
-**Validação:** o programa deve demonstrar que a string restaurada é idêntica à original. Depois, compile o programa e inspecione o executável com uma ferramenta de busca de strings. Verifique se o literal original ainda aparece e explique o motivo.
-
-> **Objetivo do exercício:** compreender a diferença entre ofuscação feita somente durante a execução e bytes previamente ofuscados antes da compilação.

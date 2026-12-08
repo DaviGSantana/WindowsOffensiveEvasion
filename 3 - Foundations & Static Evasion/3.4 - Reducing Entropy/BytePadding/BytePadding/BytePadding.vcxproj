@@ -21,8 +21,8 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{5faa6eca-8c65-4970-ac0b-fc485c0747bf}</ProjectGuid>
-    <RootNamespace>StringCrypter</RootNamespace>
+    <ProjectGuid>{32aa70fa-d3d2-4426-9667-dcfbc9da165c}</ProjectGuid>
+    <RootNamespace>BytePadding</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -139,10 +139,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="StringCrypter.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="CompileTimeXORStringEncrypter.cpp" />
+    <ClCompile Include="BytePadding.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

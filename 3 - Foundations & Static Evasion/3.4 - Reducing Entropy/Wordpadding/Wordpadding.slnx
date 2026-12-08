@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Wordpadding/Wordpadding.vcxproj" Id="ed515489-9425-43fb-b832-88aa10bcc137" />
+</Solution>

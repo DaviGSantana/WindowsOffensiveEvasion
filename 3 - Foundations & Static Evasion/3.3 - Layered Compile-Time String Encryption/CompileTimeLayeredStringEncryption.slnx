@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="CompileTimeLayeredStringEncryption/CompileTimeLayeredStringEncryption.vcxproj" Id="c44112d8-a4e4-4cb4-8ee4-8341cab6a6eb" />
+</Solution>

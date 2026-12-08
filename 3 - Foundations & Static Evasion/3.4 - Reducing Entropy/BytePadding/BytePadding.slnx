@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="StringCrypter/StringCrypter.vcxproj" />
+  <Project Path="BytePadding/BytePadding.vcxproj" Id="32aa70fa-d3d2-4426-9667-dcfbc9da165c" />
 </Solution>

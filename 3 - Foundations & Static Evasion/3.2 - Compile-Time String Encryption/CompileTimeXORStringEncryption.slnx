@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="CompileTimeXORStringEncryption/CompileTimeXORStringEncryption.vcxproj" Id="683f0de6-7189-4e5c-b2fa-d0ca5815bd87" />
+</Solution>

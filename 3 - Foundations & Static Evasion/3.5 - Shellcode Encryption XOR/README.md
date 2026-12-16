@@ -1,112 +1,118 @@
+# 📘 3.5 — XOR Shellcode Encryption — Nível Iniciante
 
-# XOR Shellcode Encryption — Criptografia XOR e Descriptografia em Runtime
+> **Objetivo:** Entender o que é a criptografia XOR de shellcode, como funciona a operação XOR, como codar a função `XOR`, como alocar memória executável e executar o shellcode descriptografado em runtime. Escrito para quem nunca programou em C++ ou nunca ouviu falar de shellcode.
 
-## 1. Objetivo
+---
 
-XOR é uma operação lógica utilizada para transformar bytes de um conteúdo.
+## 🧩 1. O Conceito (com suas palavras)
 
-No contexto de Malware Development, pode ser utilizada como uma técnica simples de ofuscação para evitar que os bytes originais fiquem imediatamente visíveis durante uma análise estática.
+Um **shellcode** é um conjunto de bytes que representam **código executável** (geralmente, uma sequência de instruções de máquina). Ele é usado em exploits e em malware para executar código arbitrário na memória.
 
-**Fluxo conceitual:**
+O problema: se o shellcode estiver **em texto claro** no arquivo `.exe`, o Windows Defender (e outros antivírus) podem detectá-lo por **assinatura estática** (uma sequência de bytes conhecida). Então, o malware **ofusca** o shellcode com **XOR**.
 
-1. Obter os bytes originais.
-2. Aplicar XOR utilizando uma chave.
-3. Armazenar os bytes transformados.
-4. Recuperar os bytes originais aplicando XOR novamente com a mesma chave.
+**O que é XOR?** É uma operação bit a bit que, aplicada com uma **chave**, transforma os bytes do shellcode em bytes "embaralhados". Quando o programa precisa executar o shellcode, ele **desfaz** o XOR (aplicando a mesma chave de novo) e obtém os bytes originais.
 
-> Importante: XOR de byte único é uma forma de ofuscação, não uma criptografia forte.
+**Por que isso importa?** Porque a ofuscação XOR **dificulta a análise estática**: o antivírus não vê o shellcode em texto claro no arquivo. Mas, em runtime, o shellcode é **descriptografado** na memória e executado.
 
-## 2. Entendendo a operação XOR
+**Analogia:** Imagine que você quer esconder uma mensagem em um caderno. Em vez de escrever "COMPRAR LEITE", você escreve "D P Q S U B S M F J U F" (cada letra foi trocada por outra, via XOR). Quem olhar o caderno vê algo estranho. Mas se você souber a "regra" (XOR com a chave), consegue desembaralhar e ler a mensagem.
 
-XOR compara dois bits e retorna:
+---
 
-| A | B | Resultado |
-|---|---|---|
-| 0 | 0 | 0 |
-| 0 | 1 | 1 |
-| 1 | 0 | 1 |
-| 1 | 1 | 0 |
+## 🧠 2. A Lógica: Como o XOR Funciona (Passo a Passo)
 
-Sua principal propriedade é:
+XOR (Exclusive OR, ou OU exclusivo) é uma operação **bit a bit**. Para cada bit:
 
-`(A XOR B) XOR B = A`
+- `1 XOR 1 = 0`
+- `0 XOR 0 = 0`
+- `1 XOR 0 = 1`
+- `0 XOR 1 = 1`
 
-Isso significa que aplicar XOR duas vezes com a mesma chave recupera o valor original.
+**A regra de ouro:** XOR com a **mesma chave** duas vezes restaura o valor original.
 
-### Exemplo em C++
-
-```cpp
-unsigned char original = 0x41;
-unsigned char key = 0x0C;
-
-unsigned char encrypted = original ^ key;
-unsigned char decrypted = encrypted ^ key;
+```
+(valor XOR chave) XOR chave = valor
 ```
 
-Resultado:
+**Exemplo com o caractere `'A'` (`0x41`) e a chave `0x0C`:**
 
-```text
-Original:     0x41
-Chave:        0x0C
-Transformado: 0x4D
-Recuperado:   0x41
+```
+'A'  = 0x41 = 01000001
+key  = 0x0C = 00001100
+              -------- XOR
+       0x4D = 01001101  (byte ofuscado)
 ```
 
-**Memorize:** a mesma operação XOR pode transformar e recuperar os dados.
+Aplicando a mesma chave novamente:
 
-## 3. Entendendo a função XOR
+```
+0x4D = 01001101
+key  = 00001100
+       -------- XOR
+0x41 = 01000001 = 'A'  (valor restaurado)
+```
+
+**Por que isso é útil?** Porque a **mesma função** pode ser usada para ofuscar e restaurar. Não precisa de uma função diferente para cada direção.
+
+**Aviso:** se a chave for `0x00`, o XOR não altera nada (`byte ^ 0x00 == byte`). Nunca use `0x00` como chave.
+
+---
+
+## 💻 3. O Código: A Função `XOR` (Linha por Linha)
+
+Aqui está a função `XOR` em C++. Ela recebe um **ponteiro** para os bytes, o **tamanho** (quantidade de bytes) e a **chave**.
 
 ```cpp
+#include <cstddef>
+
 void XOR(unsigned char* data, size_t size, unsigned char key)
+{
+    for (size_t i = 0; i < size; i++)
+    {
+        data[i] ^= key;
+    }
+}
 ```
 
-| Parâmetro | Significado |
-|---|---|
-| `unsigned char* data` | Ponteiro para os bytes |
-| `size_t size` | Quantidade de bytes |
-| `unsigned char key` | Chave XOR |
+**O que cada linha faz:**
+- `#include <cstddef>` → inclui a definição de `size_t` (um tipo de inteiro sem sinal).
+- `void XOR(unsigned char* data, size_t size, unsigned char key)` → declara a função. Recebe:
+  - `data`: um ponteiro para os bytes (o shellcode).
+  - `size`: a quantidade de bytes.
+  - `key`: a chave XOR (um byte).
+- `for (size_t i = 0; i < size; i++)` → percorre cada byte.
+- `data[i] ^= key;` → aplica XOR e armazena o resultado no próprio byte (in-place).
 
-### 3.1. Transformação dos bytes
+**O que significa `data[i] ^= key`?**
+É o mesmo que `data[i] = data[i] ^ key;`. O operador `^=` é o **XOR composto**: aplica XOR e armazena o resultado no próprio elemento.
+
+---
+
+## 🔍 4. Exibindo os Bytes em Hexadecimal (Linha por Linha)
+
+Para ver o resultado da operação, use `std::hex`, `std::setw`, e `std::setfill`:
 
 ```cpp
+#include <iostream>
+#include <iomanip>
+
 for (size_t i = 0; i < size; i++)
-    data[i] ^= key;
+{
+    std::cout << std::hex << std::setw(2) << std::setfill('0')
+              << static_cast<int>(data[i]) << " ";
+}
+std::cout << std::dec << "\n";
 ```
 
-- `for`: percorre os elementos do array.
-- `data[i]`: acessa o byte atual.
-- `^=`: aplica XOR e armazena o resultado no próprio elemento.
+**O que cada parte faz:**
+- `std::hex` → exibe os valores em hexadecimal.
+- `std::setw(2)` → define a largura mínima de 2 caracteres.
+- `std::setfill('0')` → preenche com zero à esquerda (ex: `0C` em vez de `C`).
+- `static_cast<int>(data[i])` → converte o byte para `int` (para que o `std::cout` não imprima como caractere).
+- `std::dec` → volta para decimal (para não afetar o resto do programa).
 
-O XOR é aplicado diretamente no array original. Isso é chamado de **in-place**.
+---
 
-### 3.2. Exibição hexadecimal
-
-O código utiliza:
-
-```cpp
-std::hex
-std::setw(2)
-std::setfill('0')
-static_cast<int>(data[i])
-```
-
-| Elemento | Finalidade |
-|---|---|
-| `std::hex` | Exibe valores em hexadecimal |
-| `std::setw(2)` | Define largura mínima de dois caracteres |
-| `std::setfill('0')` | Preenche com zeros à esquerda |
-| `static_cast<int>()` | Converte o byte para inteiro na impressão |
-
-Exemplo:
-
-```text
-Sem formatação: C
-Com formatação: 0C
-```
-
-Isso facilita a leitura dos bytes.
-
-## 4. O que significa sizeof(shellcode) - 1?
+## 🧱 5. `sizeof(shellcode) - 1` (O Que Significa?)
 
 Considere:
 
@@ -116,145 +122,72 @@ unsigned char shellcode[] = "ABC";
 
 O array contém:
 
-```text
-41 42 43 00
+```
+0x41 0x42 0x43 0x00
 ```
 
-O último byte `0x00` é o terminador nulo da string.
+O último byte `0x00` é o **terminador nulo** da string.
 
-Portanto:
+- `sizeof(shellcode)` → retorna `4` (inclui o terminador).
+- `sizeof(shellcode) - 1` → retorna `3` (exclui o terminador).
 
-```cpp
-sizeof(shellcode)
-```
+**Atenção:** isso vale para arrays inicializados como **strings**. Para arrays binários (com tamanho explícito), **não** se deve subtrair 1.
 
-Retorna `4`.
+---
 
-Já:
+## 🛠️ 6. O Conceito de Memória do Windows (VirtualAlloc, VirtualProtect)
 
-```cpp
-sizeof(shellcode) - 1
-```
-
-Retorna `3`, excluindo o terminador.
-
-**Atenção:** isso vale para arrays inicializados como strings. Não se deve aplicar essa subtração automaticamente a arrays binários com tamanho explícito.
-
-## 5. Seleção da chave XOR
-
-No material, a chave utilizada é:
-
-```cpp
-unsigned char key = 12;
-```
-
-12 em hexadecimal corresponde a:
-
-```text
-0x0C
-```
-
-Pontos importantes:
-
-- `0x00`: não transforma os dados.
-- A mesma chave deve ser utilizada para recuperar os dados.
-- Uma chave de um byte possui 256 possibilidades.
-- XOR de byte único não oferece proteção criptográfica real.
-
-## 6. Conceitos de memória do Windows
-
-O material apresenta algumas APIs importantes:
+Para executar o shellcode, você precisa de **memória executável**. O Windows oferece APIs para isso:
 
 | API | Conceito |
-|---|---|
-| `VirtualAlloc()` | Reserva e/ou confirma páginas de memória virtual |
-| `VirtualProtect()` | Modifica permissões de uma região de memória |
-| `VirtualFree()` | Libera memória virtual |
-| `CreateThread()` | Cria uma thread |
-| `WaitForSingleObject()` | Aguarda um objeto atingir determinado estado |
-| `memcpy()` | Copia dados entre regiões de memória |
+| :--- | :--- |
+| `VirtualAlloc()` | Reserva e/ou confirma páginas de memória virtual. |
+| `VirtualProtect()` | Modifica as permissões de uma região de memória. |
+| `VirtualFree()` | Libera a memória virtual. |
+| `CreateThread()` | Cria uma thread. |
+| `WaitForSingleObject()` | Aguarda um objeto atingir um estado. |
+| `memcpy()` | Copia dados entre regiões de memória. |
 
-### Permissões de memória
+**Permissões de memória:**
 
 | Permissão | Significado |
-|---|---|
-| `PAGE_READWRITE` | Leitura e escrita |
-| `PAGE_EXECUTE_READ` | Leitura e execução |
-| `PAGE_EXECUTE_READWRITE` | Leitura, escrita e execução |
+| :--- | :--- |
+| `PAGE_READWRITE` | Leitura e escrita. |
+| `PAGE_EXECUTE_READ` | Leitura e execução. |
+| `PAGE_EXECUTE_READWRITE` | Leitura, escrita e execução. |
 
-O conceito de RW → RX representa uma mudança de permissões de memória.
+**O fluxo típico (RW → RX):**
+1. `VirtualAlloc` com `PAGE_READWRITE` (para escrever o shellcode).
+2. `memcpy` para copiar o shellcode descriptografado.
+3. `VirtualProtect` para mudar para `PAGE_EXECUTE_READ` (para executar).
+4. `CreateThread` para executar o shellcode.
 
-Isso é relevante para compreender mecanismos de proteção, telemetria e detecção comportamental.
-
-## 7. Detecção e análise de segurança
-
-A ofuscação XOR pode dificultar a identificação de sequências de bytes conhecidas durante uma análise estática.
-
-Entretanto, não elimina indicadores de comportamento suspeito.
-
-| Indicador | O que representa |
-|---|---|
-| XOR | Transformação reversível dos bytes |
-| Alta entropia | Distribuição de bytes potencialmente semelhante a dados aleatórios |
-| VirtualAlloc | Atividade de gerenciamento de memória virtual |
-| VirtualProtect | Alteração de permissões de memória |
-| CreateThread | Criação de uma nova thread |
-| ETW-TI | Telemetria de operações relacionadas à memória e execução |
-
-**Limitação importante:** uma sequência de APIs não comprova, isoladamente, comportamento malicioso. A análise deve considerar contexto, argumentos, origem da memória e comportamento do processo.
-
-## 8. O que você precisa memorizar
-
-1. XOR é reversível quando aplicado novamente com a mesma chave.
-2. `^` representa XOR em C/C++.
-3. `^=` aplica XOR e armazena o resultado.
-4. `unsigned char` representa um valor de 8 bits.
-5. `sizeof()` retorna o tamanho de um objeto em bytes.
-6. Strings possuem terminador nulo `\0`.
-7. `VirtualAlloc` trabalha com memória virtual.
-8. `VirtualProtect` modifica permissões de memória.
-9. XOR de byte único é ofuscação, não criptografia forte.
-10. A análise comportamental pode identificar atividades que a análise estática não identificou.
+**Por que isso importa?** Porque o EDR pode detectar a chamada `VirtualAlloc` com `PAGE_EXECUTE_READWRITE` (que é suspeita). A técnica RW → RX é mais furtiva: você aloca como `RW`, escreve o shellcode, e **depois** muda para `RX`.
 
 ---
 
-## 9. Perguntas de fixação
+## 🔬 7. O Teste (O Que Fazer para Provar que Entendeu)
 
-Tente responder sem consultar o material.
-
-1. Qual é a principal característica que permite utilizar XOR para transformar e recuperar dados?
-2. Qual a diferença entre `^` e `^=`?
-3. Por que `sizeof(shellcode) - 1` é utilizado em strings?
-4. Qual a finalidade de `std::setw(2)` e `std::setfill('0')`?
-5. Qual a diferença entre `PAGE_READWRITE` e `PAGE_EXECUTE_READ`?
-6. Por que XOR de um único byte não é considerado criptografia forte?
-
-## 10. Exercício prático
-
-No Visual Studio, crie um pequeno programa C++ que trabalhe exclusivamente com uma mensagem textual fictícia, sem executar payloads.
-
-**Objetivo:** compreender a reversibilidade do XOR.
-
-Requisitos:
-
-- Criar uma variável `unsigned char key`.
-- Criar uma string contendo `"ESTUDANDO XOR"`.
-- Aplicar XOR em cada caractere.
-- Exibir os valores transformados em hexadecimal.
-- Aplicar XOR novamente utilizando a mesma chave.
-- Exibir a mensagem recuperada.
-
-**Resultado esperado:**
-
-```text
-Mensagem original: ESTUDANDO XOR
-
-Bytes transformados:
-...
-
-Mensagem recuperada: ESTUDANDO XOR
-```
+1. **Compile** o código (x64, Visual Studio ou MinGW).
+2. **Crie um shellcode de teste** (pode ser qualquer sequência de bytes, ex: `0x41, 0x42, 0x43`).
+3. **Aplique o XOR** e imprima os bytes ofuscados.
+4. **Aplique o XOR de novo** e imprima os bytes restaurados. Eles devem ser iguais aos originais.
+5. **Conclusão:** Se os bytes restaurados são iguais aos originais, você **entendeu** a reversibilidade do XOR.
 
 ---
 
-**Recomendação de estudo:** antes de avançar, certifique-se de compreender bem ponteiros, arrays, manipulação de bytes e operações bitwise. Esses fundamentos serão utilizados repetidamente nos próximos assuntos de Windows Internals e Malware Development.
+## ⚠️ 8. O Que Pode Dar Errado (e Como Corrigir)
+
+- **O texto ainda aparece no `.exe`:** você usou o literal no código. Use a abordagem de bytes ofuscados (ou compile-time).
+- **A chave `0x00` não ofusca nada:** use uma chave diferente de zero (ex: `0x0C`).
+- **O shellcode não executa:** verifique se a memória está com permissão `PAGE_EXECUTE_READ`. Use `VirtualProtect` se necessário.
+- **O EDR vê:** a ofuscação XOR é uma técnica **conhecida**. O EDR pode detectar o **padrão do loop** de XOR e a **chave** no binário. A ofuscação XOR **não** é uma criptografia forte.
+
+---
+
+## 📚 9. Para Ir Além (O Que Estudar Depois)
+
+- **XOR em tempo de compilação:** estude o módulo 3.2 (ofuscar em tempo de compilação, não em runtime).
+- **Criptografia AES:** estude como usar AES (com OpenSSL ou BCrypt) para criptografar o shellcode com uma chave mais forte.
+- **Strings de pilha (stack strings):** estude como construir strings **na pilha** (byte a byte) em tempo de execução, sem armazenar o literal no binário.
+- **Shellcode:** estude como o shellcode é gerado (ex: `msfvenom`) e como ele é executado em memória.

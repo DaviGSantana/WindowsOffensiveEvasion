@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="AESDecryptionAndExecution/AESDecryptionAndExecution.vcxproj" Id="71a36844-5fde-462d-86fd-ab13403e854b" />
+</Solution>

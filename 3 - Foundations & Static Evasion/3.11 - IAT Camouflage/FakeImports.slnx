@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="FakeImports/FakeImports.vcxproj" Id="ab5ffa70-f8e5-4bb5-8b28-73c6e966dcb2" />
+</Solution>

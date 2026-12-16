@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="PrimitiveProcessInjection/PrimitiveProcessInjection.vcxproj" Id="7c7748f1-e6b9-457a-88b7-f34892ce060f" />
+</Solution>

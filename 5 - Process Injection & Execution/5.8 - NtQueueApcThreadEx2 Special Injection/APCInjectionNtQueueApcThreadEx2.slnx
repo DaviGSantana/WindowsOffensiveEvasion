@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="APCInjectionNtQueueApcThreadEx2/APCInjectionNtQueueApcThreadEx2.vcxproj" Id="185f29d2-d8a6-454c-933a-b6f8275f3222" />
+</Solution>

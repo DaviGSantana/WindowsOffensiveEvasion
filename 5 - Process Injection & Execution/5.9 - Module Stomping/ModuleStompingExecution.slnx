@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="ModuleStompingExecution/ModuleStompingExecution.vcxproj" Id="1e211b81-fcb1-46a4-844e-75e580878ad0" />
+</Solution>

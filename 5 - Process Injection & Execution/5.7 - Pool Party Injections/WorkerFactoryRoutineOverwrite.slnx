@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="WorkerFactoryRoutineOverwrite/WorkerFactoryRoutineOverwrite.vcxproj" Id="11d2180b-bb10-4e90-b1b1-c71cf680922a" />
+</Solution>

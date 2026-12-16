@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="KernelCallbackTableInjection/KernelCallbackTableInjection.vcxproj" Id="74ef8c7b-ccb7-4502-99a6-3342e94c98fb" />
+</Solution>

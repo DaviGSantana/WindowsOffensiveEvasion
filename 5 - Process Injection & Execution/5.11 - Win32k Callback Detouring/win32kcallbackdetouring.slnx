@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="win32kcallbackdetouring/win32kcallbackdetouring.vcxproj" Id="11eafe05-d7ac-4b70-a0c7-f81c2bd24c31" />
+</Solution>

@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="WinAPIvsNative/WinAPIvsNative.vcxproj" Id="7c379989-bd12-41e1-8a90-60b68197842e" />
+</Solution>

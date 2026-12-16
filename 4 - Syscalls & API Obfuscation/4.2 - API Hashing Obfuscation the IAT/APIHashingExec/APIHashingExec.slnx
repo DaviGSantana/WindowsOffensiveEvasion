@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="APIHashingExec/APIHashingExec.vcxproj" Id="00fabb82-fdfb-4266-8549-d7c71c3ee2ec" />
+</Solution>
